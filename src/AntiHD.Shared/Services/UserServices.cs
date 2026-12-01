@@ -5,14 +5,15 @@ using Microsoft.AspNetCore.Identity;
 namespace AntiHD.Shared.Services;
 public interface IUserServices
 {
+    Task AddUserAsync(Users user);
+    Task DeleteUserAsync(Guid userId);
+    Task UpdateUserAsync(Users user);
+    Task<bool> UsernameExists(string proposed_username);
     Task<int> CreateUserAsync(CreateUserDto user);
+    Task<List<Users>> GetAllUsersAsync();
+    Task<Users?> GetUserByEmailAsync(string email);
     Task<Users?> GetUserByIdAsync(Guid userId);
     Task<Users?> GetUserByUsernameAsync(string username);
-    Task<Users?> GetUserByEmailAsync(string email);
-    Task<List<Users>> GetAllUsersAsync();
-    Task AddUserAsync(Users user);
-    Task UpdateUserAsync(Users user);
-    Task DeleteUserAsync(Guid userId);
 }
 
 public class UserServices: IUserServices
@@ -28,6 +29,13 @@ public class UserServices: IUserServices
         _mapper = mapper;
     }
 
+    public async Task<bool> UsernameExists(string proposed_username)
+    {
+        var uname = await _context.Users.AnyAsync(u => u.Username == proposed_username);
+        if(uname)
+           return true;
+        return false;
+    }
     public async Task<int> CreateUserAsync(CreateUserDto user)
     {
         try
