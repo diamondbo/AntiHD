@@ -15,10 +15,81 @@
         <div class="col-md-6">
             <h4>Notes</h4>
             <p>Here you can add your notes for the day.</p>
+            <button class="btn btn-primary" @onclick="AddNote">Add Note</button>
+            @if (notes.Count > 0)
+            {
+                <ul>
+                    @foreach (var note in notes)
+                    {
+                        <li>
+                            <div class="card mb-2">
+                               <strong>@note.Title</strong> - @note.Content
+                               <br />
+                               <small>Created at: @note.CreatedAt.ToString("g") by @note.Author</small>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>No notes added yet.</p>
+            }
         </div>
     </div>
 </div>
-
+@if(add_modal_visible)
+{
+   <div class="modal show d-block tab-index=-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Note</h5>
+                    <button type="button" class="close" @onclick="@(() => add_modal_visible = false)" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                  <EditForm Model="@newNote" id="newNoteForm" OnValidSubmit="SaveNote">
+                    <InputText type="text" placeholder="Title" @bind-Value="newNote.title" class="form-control mb-2" />
+                    <Inputtextarea placeholder="Content" @bind-Value="newNote.Content" class="form-control"></Inputtextarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="@(() => add_modal_visible = false)">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Note</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 @code {
     private string date => DateTime.Now.ToString("dddd, MMMM dd, yyyy");
+    private bool add_modal_visible = false;
+    private List<Note> notes = new List<Note>();
+    private Note newNote = new Note();
+    private void AddNote()
+    {
+        //show a modal or input field to add a new note
+        add_modal_visible = true;
+    }
+    private void SaveNote()
+    {
+        //save the note to the list
+        notes.Add(new Note
+        {
+            Title = newNote.Title,
+            Content = newNote.Content,
+            CreatedAt = DateTime.Now,
+            Author = "Current User" //replace with actual user
+        });
+        newNote = new Note();
+        add_modal_visible = false;
+    }
+    private class Note
+    {
+        public string? Content { get; set; }
+        public string? Title { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string? Author { get; set; }
+    }
 }
