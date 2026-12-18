@@ -1,4 +1,5 @@
 @page "/daily-tasks"
+@using Microsoft.AspNetCore.Components.Forms
 @rendermode InteractiveServer
 
 <div class="container">
@@ -38,30 +39,34 @@
         </div>
     </div>
 </div>
+@*
 @if(add_modal_visible)
 {
-   <div class="modal show d-block tab-index=-1">
+   <div class="modal show d-block" tab-index="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Add Note</h5>
-                    <button type="button" class="close" @onclick="@(() => add_modal_visible = false)" aria-label="Close">
+                    <button type="button" class="btn-close" @onclick="@(() => add_modal_visible = false)" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                  <EditForm Model="@newNote" id="newNoteForm" OnValidSubmit="SaveNote">
-                    <InputText type="text" placeholder="Title" @bind-Value="newNote.title" class="form-control mb-2" />
-                    <Inputtextarea placeholder="Content" @bind-Value="newNote.Content" class="form-control"></Inputtextarea>
+                  <EditForm Model="newNote" id="newNoteForm" OnValidSubmit="SaveNote">
+                    <InputText type="text" placeholder="Title" @bind-Value="newNote.Title" class="form-control mb-2" />
+                    <InputTextarea placeholder="Content" @bind-Value="newNote.Content" class="form-control" />
+                  </EditForm>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @onclick="@(() => add_modal_visible = false)">Close</button>
-                    <button type="submit" class="btn btn-primary">Save Note</button>
+                    <button type="submit" form="newNoteForm" class="btn btn-primary">Save Note</button>
                 </div>
             </div>
         </div>
     </div>
+    <div class="modal-backdrop fade show"></div>
 }
+*@
 @code {
     private string date => DateTime.Now.ToString("dddd, MMMM dd, yyyy");
     private bool add_modal_visible = false;

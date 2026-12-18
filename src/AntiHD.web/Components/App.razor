@@ -17,6 +17,43 @@
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <environment include="Development">
+    <div id="js-error-console" style="display:none; position:fixed; bottom:0; left:0; right:0; max-height:35vh; overflow-y:auto; background:#1e1e1e; color:#ff6b6b; font-family:monospace; font-size:13px; padding:12px; z-index:99999; border-top:3px solid #ff4757;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:#fff;">
+            <strong>JavaScript Errors</strong>
+            <button onclick="document.getElementById('js-error-console').style.display='none'" style="background:#444; color:#fff; border:none; padding:2px 8px; cursor:pointer;">Close</button>
+        </div>
+        <ul id="js-error-list" style="margin:0; padding-left:20px;"></ul>
+    </div>
+
+    <script>
+        (function () {
+            function printErrorToHtml(title, details) {
+                const container = document.getElementById('js-error-console');
+                const list = document.getElementById('js-error-list');
+                if (!container || !list) return;
+
+                container.style.display = 'block';
+                const li = document.createElement('li');
+                li.style.marginBottom = '6px';
+                li.textContent = `[${new Date().toLocaleTimeString()}] ${title} — ${details}`;
+                list.appendChild(li);
+            }
+
+            // Catch synchronous runtime and syntax errors
+            window.addEventListener('error', function (event) {
+                const source = event.filename ? `${event.filename}:${event.lineno}:${event.colno}` : 'Inline/Unknown';
+                printErrorToHtml(event.message || 'Script Error', source);
+            });
+
+            // Catch unhandled Promise rejections (e.g., failed fetch or JS interop)
+            window.addEventListener('unhandledrejection', function (event) {
+                const reason = event.reason instanceof Error ? `${event.reason.message}\n${event.reason.stack}` : String(event.reason);
+                printErrorToHtml('Unhandled Promise Rejection', reason);
+            });
+        })();
+    </script>
+</environment>
 </body>
 
 </html>
